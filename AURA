@@ -1,32 +1,56 @@
-if game.Players.LocalPlayer.UserId ~= 11067414094 then return end
 
-local character = script.Parent
-local humanoid = character:WaitForChild("Humanoid")
-local animator = humanoid:WaitForChild("Animator")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
 
-local function load(id)
-	local anim = Instance.new("Animation")
-	anim.AnimationId = "rbxassetid://" .. id
-	local track = animator:LoadAnimation(anim)
-	track.Looped = true
-	track.Priority = Enum.AnimationPriority.Movement
-	return track
+if player.UserId ~= 11067414094 then
+    return
 end
 
-local idle = load("97027674460538")
-local walk = load("71732098891271")
+local function setupCharacter(character)
+    local humanoid = character:WaitForChild("Humanoid")
+    local animator = humanoid:WaitForChild("Animator")
 
-humanoid.WalkSpeed = 12
-idle:Play()
+    local function load(id, priority)
+        local anim = Instance.new("Animation")
+        anim.AnimationId = "rbxassetid://" .. id
 
-humanoid.Running:Connect(function(speed)
-	if speed > 0.5 then
-		if not walk.IsPlaying then
-			idle:Stop(0.3)
-			walk:Play(0.3)
-		end
-	elseif not idle.IsPlaying then
-		walk:Stop(0.3)
-		idle:Play(0.3)
-	end
-end)
+        local track = animator:LoadAnimation(anim)
+        track.Looped = true
+        track.Priority = priority
+
+        return track
+    end
+
+    local idle = load(
+        "97027674460538",
+        Enum.AnimationPriority.Idle
+    )
+
+    local walk = load(
+        "71732098891271",
+        Enum.AnimationPriority.Movement
+    )
+
+    humanoid.WalkSpeed = 12
+    idle:Play(0.3)
+
+    humanoid.Running:Connect(function(speed)
+        if speed > 0.5 then
+            if not walk.IsPlaying then
+                idle:Stop(0.3)
+                walk:Play(0.3)
+            end
+        else
+            if not idle.IsPlaying then
+                walk:Stop(0.3)
+                idle:Play(0.3)
+            end
+        end
+    end)
+end
+
+if player.Character then
+    setupCharacter(player.Character)
+end
+
+player.CharacterAdded:Connect(setupCharacter)
